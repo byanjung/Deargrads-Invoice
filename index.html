@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deargrads — Invoice Generator</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- html2canvas & jsPDF via CDN for precise, uncropped A4 PDF & PNG export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Google Fonts: Inter (UI & Numerals) + Cormorant Garamond (Editorial Wordmark) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+          },
+          colors: {
+            canvas: '#F5F4F0',
+            ink: '#1A1A1A',
+            navy: '#1B2A4A',
+            taupe: '#8C7E70',
+            sand: '#E8E4DC',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Print & Editorial Styles -->
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F5F4F0;
+      color: #1A1A1A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6D1C7;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5AEA1;
+    }
+
+    /* Print / PDF A4 Formatting */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #app-shell,
+      #preview-wrapper {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        position: static !important;
+        background: #FFFFFF !important;
+      }
+
+      #invoice-paper {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+      }
+
+      tr, .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-ink selection:bg-navy selection:text-white">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-navy text-white flex items-center justify-center font-serif text-lg font-semibold tracking-wider shrink-0">
+          DG
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-ink truncate">
+            Deargrads <span class="font-normal text-stone-400">Invoice Studio</span>
+          </h1>
+          <p class="text-[11px] text-stone-500 hidden sm:block">Your Graduation, Your Story. — Generator Invoice Otomatis</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="btn-reset"
+          type="button"
+          title="Reset Form untuk Invoice Baru"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden md:inline">Reset</span>
+        </button>
+
+        <button
+          id="btn-whatsapp"
+          type="button"
+          title="Kirim Ringkasan ke WhatsApp"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.031 2C6.502 2 2.004 6.498 2.004 12.027c0 1.766.462 3.49 1.34 5.008L2 22l5.107-1.339a9.975 9.975 0 004.924 1.298h.004c5.528 0 10.025-4.498 10.025-10.027 0-2.679-1.043-5.197-2.938-7.093A9.963 9.963 0 0012.031 2zm5.828 14.185c-.246.692-1.43 1.326-1.992 1.41-.513.076-1.178.108-1.903-.122-.438-.139-1.002-.327-1.724-.639-3.033-1.309-5.013-4.364-5.165-4.566-.151-.202-1.233-1.641-1.233-3.13 0-1.488.779-2.219 1.055-2.521.277-.303.604-.378.805-.378.202 0 .403.002.579.011.186.009.435-.071.681.519.252.605.856 2.094.931 2.245.076.152.126.329.025.531-.101.202-.151.329-.303.505-.151.177-.318.395-.454.531-.151.151-.309.316-.133.619.177.303.785 1.295 1.686 2.098 1.159 1.033 2.136 1.353 2.438 1.505.303.151.479.126.656-.076.176-.202.756-.882.958-1.185.202-.303.403-.253.681-.151.277.101 1.764.832 2.067.983.303.152.505.228.579.354.076.126.076.731-.17 1.423z" />
+          </svg>
+          <span class="hidden sm:inline">Kirim WA</span>
+        </button>
+
+        <button
+          id="btn-print-native"
+          type="button"
+          title="Cetak Langsung (Browser Print)"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span class="hidden lg:inline">Cetak</span>
+        </button>
+
+        <button
+          id="btn-print"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-white bg-navy hover:bg-slate-800 shadow-sm transition-colors disabled:opacity-60 disabled:cursor-wait"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="btn-print-label">Download PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile View Switcher (Edit Form vs Live Preview) -->
+    <div class="lg:hidden border-t border-stone-200 bg-stone-50 px-4 py-2 flex gap-2">
+      <button
+        id="tab-mobile-form"
+        type="button"
+        class="flex-1 py-2 text-xs font-semibold rounded-lg bg-navy text-white transition-colors"
+      >
+        Edit Data Invoice
+      </button>
+      <button
+        id="tab-mobile-preview"
+        type="button"
+        class="flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-stone-600 border border-stone-200 transition-colors"
+      >
+        Live Preview
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SPLIT-SCREEN SHELL ==================== -->
+  <main id="app-shell" class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 sm:p-6 lg:p-8 items-start">
+
+    <!-- ==================== LEFT PANEL: INPUT FORM ==================== -->
+    <section id="form-panel" class="no-print lg:col-span-5 xl:col-span-5 space-y-5">
+
+      <!-- 1. IDENTITAS BISNIS -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-ink">1. Identitas Bisnis</h2>
+            <p class="text-xs text-stone-400">Otomatis tersimpan di browser Anda</p>
+          </div>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 font-medium">Auto-Save</span>
+        </div>
+
+        <!-- Logo Upload -->
+        <div class="flex items-center gap-4">
+          <div id="logo-thumb-box" class="w-16 h-16 rounded-xl border border-dashed border-stone-300 bg-stone-50 flex items-center justify-center overflow-hidden shrink-0">
+            <span id="logo-thumb-placeholder" class="font-serif text-xs font-semibold text-stone-400 tracking-widest">DG</span>
+            <img id="logo-thumb-img" src="" alt="Logo Preview" class="hidden w-full h-full object-contain p-1.5" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <label class="block text-xs font-medium text-stone-700 mb-1">Logo Deargrads (Opsional)</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="input-logo" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                Upload Logo
+              </label>
+              <input id="input-logo" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden" />
+              <button id="btn-remove-logo" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors">
+                Hapus Logo
+              </button>
+            </div>
+            <p class="text-[11px] text-stone-400 mt-1">Jika kosong, akan tampil tipografi editorial "DEARGRADS".</p>
+          </div>
+        </div>
+
+        <!-- Business Contacts -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="biz-ig" class="block text-xs font-medium text-stone-600 mb-1">Instagram</label>
+            <input id="biz-ig" type="text" placeholder="@deargrads.id" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div>
+            <label for="biz-wa" class="block text-xs font-medium text-stone-600 mb-1">WhatsApp Bisnis</label>
+            <input id="biz-wa" type="text" placeholder="0812-3456-7890" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div>
+            <label for="biz-area" class="block text-xs font-medium text-stone-600 mb-1">Area Layanan</label>
+            <input id="biz-area" type="text" placeholder="Jabodetabek" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DETAIL INVOICE & KLIEN -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <h2 class="text-sm font-semibold text-ink">2. Detail Invoice &amp; Klien</h2>
+          <button id="btn-gen-inv" type="button" class="text-[11px] font-medium text-navy hover:underline">
+            Buat No. Baru
+          </button>
+        </div>
+
+        <!-- Invoice Meta -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="inv-number" class="block text-xs font-medium text-stone-600 mb-1">Nomor Invoice</label>
+            <input id="inv-number" type="text" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div>
+            <label for="inv-date" class="block text-xs font-medium text-stone-600 mb-1">Tanggal Invoice</label>
+            <input id="inv-date" type="date" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div>
+            <label for="inv-due" class="block text-xs font-medium text-stone-600 mb-1">Jatuh Tempo Pembayaran</label>
+            <input id="inv-due" type="date" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+        </div>
+
+        <!-- Client Info -->
+        <div class="pt-2 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="client-name" class="block text-xs font-medium text-stone-600 mb-1">Nama Klien</label>
+            <input id="client-name" type="text" placeholder="Contoh: Nadia Putri Rahma" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div>
+            <label for="client-campus" class="block text-xs font-medium text-stone-600 mb-1">Universitas / Kampus</label>
+            <input id="client-campus" type="text" placeholder="Contoh: Universitas Indonesia" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div>
+            <label for="session-date" class="block text-xs font-medium text-stone-600 mb-1">Tanggal Sesi Foto</label>
+            <input id="session-date" type="date" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div>
+            <label for="session-location" class="block text-xs font-medium text-stone-600 mb-1">Lokasi Sesi Foto</label>
+            <input id="session-location" type="text" placeholder="Contoh: Kampus UI Depok / GBK" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="client-wa" class="block text-xs font-medium text-stone-600 mb-1">No. WhatsApp Klien <span class="text-stone-400 font-normal">(Opsional, untuk kirim langsung)</span></label>
+            <input id="client-wa" type="tel" placeholder="Contoh: 081234567890" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PILIHAN PAKET & ITEM LAYANAN -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <h2 class="text-sm font-semibold text-ink">3. Paket &amp; Item Layanan</h2>
+          <span class="text-[11px] text-stone-400">Harga dalam Rupiah (IDR)</span>
+        </div>
+
+        <!-- Quick Package Selector -->
+        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200/70 space-y-2">
+          <label for="package-preset" class="block text-xs font-semibold text-navy">Pilih Paket Deargrads (Isi Cepat)</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="package-preset" class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy">
+              <option value="">-- Pilih Paket untuk Ditambahkan --</option>
+              <optgroup label="Mini Session">
+                <option value="MINI_FAMILY">Mini Family (30 menit) — Rp 250.000</option>
+                <option value="MINI_PERSONAL">Mini Personal (60 menit) — Rp 350.000</option>
+              </optgroup>
+              <optgroup label="Personal Session">
+                <option value="PERSONAL_ESSENTIAL">Personal Essential (60 menit) — Rp 380.000</option>
+                <option value="PERSONAL_SIGNATURE">Personal Signature (90 menit) — Rp 500.000</option>
+                <option value="PERSONAL_PREMIUM">Personal Premium (120 menit) — Rp 650.000</option>
+              </optgroup>
+              <optgroup label="Duo Session">
+                <option value="DUO_ESSENTIAL">Duo Essential (60 menit) — Rp 430.000</option>
+                <option value="DUO_SIGNATURE">Duo Signature (90 menit) — Rp 580.000</option>
+                <option value="DUO_PREMIUM">Duo Premium (120 menit) — Rp 720.000</option>
+              </optgroup>
+              <optgroup label="Group Session">
+                <option value="GROUP_SIGNATURE">Group Signature (60 menit) — Rp 500.000</option>
+                <option value="GROUP_PREMIUM">Group Premium (120 menit) — Rp 800.000</option>
+              </optgroup>
+            </select>
+            <button id="btn-apply-package" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-navy text-white hover:bg-slate-800 transition-colors shrink-0">
+              Terapkan Paket
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Items List -->
+        <div id="items-container" class="space-y-3">
+          <!-- Item cards injected by JS -->
+        </div>
+
+        <!-- Add Custom Item Button -->
+        <button
+          id="btn-add-item"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-xl border border-dashed border-stone-300 text-xs sm:text-sm font-medium text-stone-600 hover:border-navy hover:text-navy hover:bg-stone-50 transition-colors flex items-center justify-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Tambah Item / Biaya Tambahan (Transport, Extra Hour, Cetak, dll.)
+        </button>
+      </div>
+
+      <!-- 4. KALKULASI & STATUS PEMBAYARAN -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-5 space-y-4">
+        <div class="border-b border-stone-100 pb-3">
+          <h2 class="text-sm font-semibold text-ink">4. Kalkulasi &amp; Status Pembayaran</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-
