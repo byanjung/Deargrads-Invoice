@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -375,4 +376,1447 @@
           <h2 class="text-sm font-semibold text-ink">4. Kalkulasi &amp; Status Pembayaran</h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="input-discount" class="block text-xs font-medium text-stone-600 mb-1">Diskon (Rp)</label>
+            <input id="input-discount" type="number" min="0" step="10000" value="0" class="w-full px-3 py-2 text-sm tabular-nums rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+          <div>
+            <label for="input-dp" class="block text-xs font-medium text-stone-600 mb-1">DP / Sudah Dibayar (Rp)</label>
+            <input id="input-dp" type="number" min="0" step="10000" value="0" class="w-full px-3 py-2 text-sm tabular-nums rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+          </div>
+        </div>
+
+        <!-- Payment Status Selector -->
+        <div>
+          <label class="block text-xs font-medium text-stone-600 mb-2">Status Pembayaran</label>
+          <div class="grid grid-cols-3 gap-2" id="status-selector">
+            <button type="button" data-status="BELUM BAYAR" class="status-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all text-center">
+              BELUM BAYAR
+            </button>
+            <button type="button" data-status="DP" class="status-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all text-center">
+              DP
+            </button>
+            <button type="button" data-status="LUNAS" class="status-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all text-center">
+              LUNAS
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Calculation Summary Bar -->
+        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200/70 space-y-1.5 text-xs">
+          <div class="flex justify-between text-stone-500">
+            <span>Subtotal</span>
+            <span id="form-subtotal" class="tabular-nums font-medium text-ink">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-stone-500">
+            <span>Total Akhir</span>
+            <span id="form-grandtotal" class="tabular-nums font-semibold text-ink">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-navy font-semibold pt-1.5 border-t border-stone-200 text-sm">
+            <span>Sisa Pembayaran</span>
+            <span id="form-balance" class="tabular-nums">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. INFORMASI PEMBAYARAN & SYARAT KETENTUAN -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-ink">5. Rekening &amp; Catatan</h2>
+            <p class="text-xs text-stone-400">Otomatis tersimpan di browser Anda</p>
+          </div>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 font-medium">Auto-Save</span>
+        </div>
+
+        <div>
+          <label for="payment-info" class="block text-xs font-medium text-stone-600 mb-1">Detail Rekening Bank / E-Wallet</label>
+          <textarea id="payment-info" rows="3" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label for="terms-info" class="block text-xs font-medium text-stone-600 mb-1">Syarat &amp; Ketentuan Singkat</label>
+          <textarea id="terms-info" rows="4" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition leading-relaxed"></textarea>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== RIGHT PANEL: LIVE INVOICE PREVIEW ==================== -->
+    <section id="preview-wrapper" class="hidden lg:block lg:col-span-7 xl:col-span-7 lg:sticky lg:top-24">
+      <div class="no-print flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-medium text-stone-500 uppercase tracking-wider">Live Preview — Format A4</span>
+        </div>
+        <button id="btn-copy-wa" type="button" class="text-xs font-medium text-stone-500 hover:text-navy transition-colors inline-flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Salin Ringkasan Teks
+        </button>
+      </div>
+
+      <!-- ==================== A4 INVOICE PAPER ==================== -->
+      <article id="invoice-paper" class="bg-white rounded-2xl shadow-xl shadow-stone-300/40 border border-stone-200/80 p-6 sm:p-10 md:p-12 text-ink relative overflow-hidden">
+
+        <!-- Subtle Editorial Top Accent Bar -->
+        <div class="h-1.5 w-full bg-navy absolute top-0 left-0 right-0"></div>
+
+        <!-- Invoice Header -->
+        <header class="flex flex-col sm:flex-row justify-between items-start gap-6 pb-8 border-b border-stone-200">
+          <!-- Brand Identity -->
+          <div class="space-y-2">
+            <!-- Custom Logo (hidden by default until uploaded) -->
+            <div id="preview-logo-wrap" class="hidden">
+              <img id="preview-logo-img" src="" alt="Deargrads Logo" class="max-h-14 max-w-[200px] object-contain" />
+            </div>
+
+            <!-- Editorial Wordmark Fallback -->
+            <div id="preview-wordmark">
+              <div class="font-serif text-3xl sm:text-4xl font-semibold tracking-[0.18em] text-navy leading-none">
+                DEARGRADS
+              </div>
+              <p class="font-serif italic text-sm text-taupe mt-1 tracking-wide">
+                Your Graduation, Your Story.
+              </p>
+            </div>
+
+            <!-- Business Contacts -->
+            <div class="pt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500">
+              <span id="prev-biz-ig">IG: @deargrads.id</span>
+              <span class="text-stone-300">•</span>
+              <span id="prev-biz-wa">WA: 0812-3456-7890</span>
+              <span class="text-stone-300">•</span>
+              <span id="prev-biz-area">Jabodetabek</span>
+            </div>
+          </div>
+
+          <!-- Invoice Title & Status Badge -->
+          <div class="sm:text-right space-y-2 w-full sm:w-auto shrink-0">
+            <div class="text-xs uppercase tracking-[0.25em] text-taupe font-semibold">Invoice</div>
+            <div id="prev-inv-number" class="font-mono text-sm sm:text-base font-semibold text-ink">
+              INV/DG/202611/001
+            </div>
+            <div class="pt-1">
+              <span id="prev-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase border">
+                BELUM BAYAR
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Client & Session Details Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-6 py-7 border-b border-stone-200/80 text-xs sm:text-sm">
+          <!-- Billed To -->
+          <div class="space-y-1.5">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-taupe font-semibold">Ditagihkan Kepada</p>
+            <p id="prev-client-name" class="text-base font-semibold text-ink">Nama Klien</p>
+            <p id="prev-client-campus" class="text-stone-600">Universitas / Kampus</p>
+          </div>
+
+          <!-- Dates & Session Info -->
+          <div class="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:text-right">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.15em] text-taupe font-semibold">Tgl. Invoice</p>
+              <p id="prev-inv-date" class="font-medium text-ink mt-0.5">-</p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.15em] text-taupe font-semibold">Jatuh Tempo</p>
+              <p id="prev-inv-due" class="font-medium text-ink mt-0.5">-</p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.15em] text-taupe font-semibold">Tgl. Sesi Foto</p>
+              <p id="prev-session-date" class="font-medium text-navy mt-0.5">-</p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.15em] text-taupe font-semibold">Lokasi Sesi</p>
+              <p id="prev-session-location" class="font-medium text-ink mt-0.5">-</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Items Table -->
+        <section class="py-7">
+          <div class="invoice-table-wrap overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b-2 border-navy/15 text-[10px] uppercase tracking-[0.18em] text-taupe">
+                  <th class="py-3 pr-4 font-semibold">Deskripsi Layanan</th>
+                  <th class="py-3 px-2 font-semibold text-center w-12">Qty</th>
+                  <th class="py-3 px-3 font-semibold text-right w-28">Harga</th>
+                  <th class="py-3 pl-3 font-semibold text-right w-28">Total</th>
+                </tr>
+              </thead>
+              <tbody id="prev-items-tbody" class="divide-y divide-stone-100 text-xs sm:text-sm">
+                <!-- Rows rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Payment Totals & Summary -->
+        <section class="avoid-break flex flex-col sm:flex-row justify-between gap-8 pt-4 pb-8 border-t border-stone-200">
+          <!-- Payment Info (Bank / E-Wallet) -->
+          <div class="sm:w-1/2 space-y-2">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-taupe font-semibold">Informasi Pembayaran</p>
+            <div id="prev-payment-info" class="text-xs text-stone-600 leading-relaxed whitespace-pre-line bg-stone-50/80 border border-stone-200/70 rounded-xl p-3.5"></div>
+          </div>
+
+          <!-- Totals Breakdown -->
+          <div class="sm:w-1/2 max-w-xs sm:ml-auto space-y-2 text-xs sm:text-sm">
+            <div class="flex justify-between text-stone-600">
+              <span>Subtotal</span>
+              <span id="prev-subtotal" class="tabular-nums font-medium text-ink">Rp 0</span>
+            </div>
+
+            <div id="prev-discount-row" class="flex justify-between text-stone-600">
+              <span>Diskon</span>
+              <span id="prev-discount" class="tabular-nums font-medium text-rose-600">- Rp 0</span>
+            </div>
+
+            <div class="flex justify-between font-semibold text-ink pt-2 border-t border-stone-200">
+              <span>Total Tagihan</span>
+              <span id="prev-grandtotal" class="tabular-nums">Rp 0</span>
+            </div>
+
+            <div class="flex justify-between text-stone-600">
+              <span>DP / Sudah Dibayar</span>
+              <span id="prev-dp" class="tabular-nums font-medium text-emerald-700">- Rp 0</span>
+            </div>
+
+            <div class="flex justify-between items-center bg-navy text-white rounded-xl px-4 py-3 mt-3">
+              <span class="text-xs uppercase tracking-wider font-medium text-stone-200">Sisa Bayar</span>
+              <span id="prev-balance" class="tabular-nums text-base sm:text-lg font-bold">Rp 0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Terms & Footer -->
+        <footer class="avoid-break pt-6 border-t border-stone-200/80 space-y-5">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.2em] text-taupe font-semibold mb-1.5">Syarat &amp; Ketentuan</p>
+            <p id="prev-terms" class="text-[11px] text-stone-500 leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pt-3 text-[11px] text-stone-400">
+            <p class="font-serif italic text-sm text-taupe">
+              Terima kasih telah mempercayakan momen wisuda Anda bersama Deargrads.
+            </p>
+            <p class="text-right font-medium text-stone-500 shrink-0">
+              Deargrads Photography
+            </p>
+          </div>
+        </footer>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOM RESET CONFIRMATION MODAL ==================== -->
+  <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-stone-200 space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-semibold text-ink">Buat Invoice Baru?</h3>
+        <p class="text-xs text-stone-500 leading-relaxed">
+          Data klien, daftar paket, diskon, dan DP akan direset. Profil bisnis, logo, nomor rekening, dan syarat ketentuan tetap tersimpan.
+        </p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-lg text-xs font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors">
+          Batal
+        </button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-navy hover:bg-slate-800 transition-colors">
+          Ya, Reset Form
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PDF READY / DOWNLOAD & SHARE MODAL ==================== -->
+  <div id="pdf-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            PDF Siap Disimpan
+          </div>
+          <h3 class="text-base font-semibold text-ink pt-1">Invoice Berhasil Dibuat</h3>
+          <p id="pdf-meta-info" class="text-[11px] text-stone-500 break-all"></p>
+        </div>
+        <button id="btn-close-pdf-modal" type="button" class="p-1.5 rounded-lg text-stone-400 hover:text-ink hover:bg-stone-100 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Visual Preview Thumbnail of Rendered Invoice -->
+      <div class="rounded-xl border border-stone-200 bg-stone-50 p-2 max-h-60 overflow-y-auto flex justify-center">
+        <img id="pdf-preview-img" src="" alt="Preview Invoice" class="w-full h-auto rounded-lg shadow-sm" />
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2">
+        <a
+          id="btn-manual-download-pdf"
+          href="#"
+          download="Invoice_Deargrads.pdf"
+          class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-navy hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Unduh File PDF
+        </a>
+
+        <button
+          id="btn-share-pdf"
+          type="button"
+          class="hidden w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          Simpan / Bagikan PDF ke HP &amp; WA
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a
+            id="btn-open-pdf-tab"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="py-2 px-3 rounded-xl text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition-colors text-center"
+          >
+            Buka PDF di Tab Baru
+          </a>
+          <a
+            id="btn-download-png"
+            href="#"
+            download="Invoice_Deargrads.png"
+            class="py-2 px-3 rounded-xl text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition-colors text-center"
+          >
+            Simpan Gambar (PNG)
+          </a>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-stone-400 leading-relaxed bg-stone-50 rounded-lg p-2.5 border border-stone-100">
+        <strong>Tips:</strong> Jika unduhan tidak masuk ke folder Download saat dibuka di jendela <em>Preview</em>, gunakan tombol <strong>Simpan / Bagikan PDF</strong>, atau tekan tahan gambar di atas untuk menyimpannya, atau buka file HTML ini langsung di Chrome/Safari.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 pointer-events-none transition-all duration-300 bg-ink text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-message">Tersimpan</span>
+  </div>
+
+  <!-- ==================== VANILLA JAVASCRIPT LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS, STORAGE KEYS & PACKAGE PRESETS
+      // =========================================================================
+      const STORAGE_KEYS = {
+        BIZ: 'deargrads_biz_profile_v1',
+        LOGO: 'deargrads_logo_v1',
+        PAYMENT: 'deargrads_payment_info_v1',
+        TERMS: 'deargrads_terms_v1',
+        COUNTER: 'deargrads_inv_counter_v1',
+      };
+
+      const DEFAULT_BIZ = {
+        ig: '@deargrads.id',
+        wa: '0812-3456-7890',
+        area: 'Jabodetabek',
+      };
+
+      const DEFAULT_PAYMENT =
+        'Bank BCA — 1234 5678 90\na.n. Deargrads Photography\n\nQRIS / GoPay / OVO — 0812-3456-7890';
+
+      const DEFAULT_TERMS =
+        '1. Booking slot dianggap sah setelah pembayaran DP minimal 50% dari total tagihan.\n' +
+        '2. Pelunasan sisa pembayaran dilakukan maksimal H-1 atau pada hari-H sesi foto.\n' +
+        '3. DP yang sudah dibayarkan tidak dapat dikembalikan (non-refundable), namun jadwal dapat di-reschedule maksimal H-3.\n' +
+        '4. Hasil foto teredit dikirim melalui Google Drive maksimal 5–7 hari kerja setelah sesi foto.';
+
+      // Daftar resmi 10 paket Deargrads
+      const PACKAGE_PRESETS = {
+        MINI_FAMILY: {
+          name: 'Paket Mini Family',
+          desc: 'Sesi foto wisuda outdoor bersama keluarga — durasi 30 menit.',
+          qty: 1,
+          price: 250000,
+        },
+        MINI_PERSONAL: {
+          name: 'Paket Mini Personal',
+          desc: 'Sesi foto wisuda outdoor personal — durasi 60 menit.',
+          qty: 1,
+          price: 350000,
+        },
+        PERSONAL_ESSENTIAL: {
+          name: 'Paket Personal Essential',
+          desc: 'Sesi foto wisuda outdoor personal Essential — durasi 60 menit.',
+          qty: 1,
+          price: 380000,
+        },
+        PERSONAL_SIGNATURE: {
+          name: 'Paket Personal Signature',
+          desc: 'Sesi foto wisuda outdoor personal Signature — durasi 90 menit.',
+          qty: 1,
+          price: 500000,
+        },
+        PERSONAL_PREMIUM: {
+          name: 'Paket Personal Premium',
+          desc: 'Sesi foto wisuda outdoor personal Premium — durasi 120 menit.',
+          qty: 1,
+          price: 650000,
+        },
+        DUO_ESSENTIAL: {
+          name: 'Paket Duo Essential',
+          desc: 'Sesi foto wisuda outdoor duo (2 orang) Essential — durasi 60 menit.',
+          qty: 1,
+          price: 430000,
+        },
+        DUO_SIGNATURE: {
+          name: 'Paket Duo Signature',
+          desc: 'Sesi foto wisuda outdoor duo (2 orang) Signature — durasi 90 menit.',
+          qty: 1,
+          price: 580000,
+        },
+        DUO_PREMIUM: {
+          name: 'Paket Duo Premium',
+          desc: 'Sesi foto wisuda outdoor duo (2 orang) Premium — durasi 120 menit.',
+          qty: 1,
+          price: 720000,
+        },
+        GROUP_SIGNATURE: {
+          name: 'Paket Group Signature',
+          desc: 'Sesi foto wisuda outdoor grup Signature — durasi 60 menit.',
+          qty: 1,
+          price: 500000,
+        },
+        GROUP_PREMIUM: {
+          name: 'Paket Group Premium',
+          desc: 'Sesi foto wisuda outdoor grup Premium — durasi 120 menit.',
+          qty: 1,
+          price: 800000,
+        },
+      };
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        biz: { ...DEFAULT_BIZ },
+        logo: '',
+        invNumber: '',
+        invDate: '',
+        invDue: '',
+        clientName: '',
+        clientCampus: '',
+        sessionDate: '',
+        sessionLocation: '',
+        clientWa: '',
+        items: [],
+        discount: 0,
+        dp: 0,
+        status: 'BELUM BAYAR',
+        paymentInfo: DEFAULT_PAYMENT,
+        terms: DEFAULT_TERMS,
+      };
+
+      // =========================================================================
+      // 3. SAFE LOCALSTORAGE & UTILITY HELPERS
+      // =========================================================================
+      function safeGetStorage(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          // Ignore storage quota or sandbox restrictions
+        }
+      }
+
+      function formatIDR(amount) {
+        const num = Math.max(0, Math.round(Number(amount) || 0));
+        return 'Rp ' + num.toLocaleString('id-ID');
+      }
+
+      function formatDateID(isoDate) {
+        if (!isoDate) return '-';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const months = [
+          'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+          'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+        ];
+        const y = parts[0];
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        if (Number.isNaN(m) || m < 0 || m > 11 || Number.isNaN(d)) return isoDate;
+        return `${d} ${months[m]} ${y}`;
+      }
+
+      function getTodayISO(offsetDays = 0) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() + offsetDays);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function generateInvoiceNumber(increment = false) {
+        const now = new Date();
+        const ym = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+        let counterData = { ym, seq: 1 };
+        try {
+          const saved = JSON.parse(safeGetStorage(STORAGE_KEYS.COUNTER, 'null'));
+          if (saved && saved.ym === ym && Number.isFinite(saved.seq)) {
+            counterData = saved;
+          }
+        } catch (err) {
+          counterData = { ym, seq: 1 };
+        }
+
+        if (increment) {
+          counterData.seq += 1;
+        }
+        safeSetStorage(STORAGE_KEYS.COUNTER, JSON.stringify(counterData));
+        return `INV/DG/${ym}/${String(counterData.seq).padStart(3, '0')}`;
+      }
+
+      // =========================================================================
+      // 4. TOAST NOTIFICATION
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-message');
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = message;
+        toast.classList.remove('translate-y-4', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('translate-y-4', 'opacity-0', 'pointer-events-none');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 2800);
+      }
+
+      // =========================================================================
+      // 5. CALCULATIONS
+      // =========================================================================
+      function calculateTotals() {
+        const subtotal = state.items.reduce((sum, item) => {
+          const qty = Math.max(0, Number(item.qty) || 0);
+          const price = Math.max(0, Number(item.price) || 0);
+          return sum + qty * price;
+        }, 0);
+
+        const discount = Math.min(subtotal, Math.max(0, Number(state.discount) || 0));
+        const grandTotal = Math.max(0, subtotal - discount);
+        const dp = Math.max(0, Number(state.dp) || 0);
+        const balance = Math.max(0, grandTotal - dp);
+
+        return { subtotal, discount, grandTotal, dp, balance };
+      }
+
+      // =========================================================================
+      // 6. LOGO RENDERING
+      // =========================================================================
+      function renderLogoUI() {
+        const thumbImg = document.getElementById('logo-thumb-img');
+        const thumbPlaceholder = document.getElementById('logo-thumb-placeholder');
+        const removeBtn = document.getElementById('btn-remove-logo');
+
+        const prevWrap = document.getElementById('preview-logo-wrap');
+        const prevImg = document.getElementById('preview-logo-img');
+        const prevWordmark = document.getElementById('preview-wordmark');
+
+        if (state.logo) {
+          thumbImg.src = state.logo;
+          thumbImg.classList.remove('hidden');
+          thumbPlaceholder.classList.add('hidden');
+          removeBtn.classList.remove('hidden');
+
+          prevImg.src = state.logo;
+          prevWrap.classList.remove('hidden');
+          prevWordmark.classList.add('hidden');
+        } else {
+          thumbImg.src = '';
+          thumbImg.classList.add('hidden');
+          thumbPlaceholder.classList.remove('hidden');
+          removeBtn.classList.add('hidden');
+
+          prevImg.src = '';
+          prevWrap.classList.add('hidden');
+          prevWordmark.classList.remove('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 7. FORM ITEMS & STATUS BUTTONS RENDERING
+      // =========================================================================
+      function renderFormItems() {
+        const container = document.getElementById('items-container');
+        if (!container) return;
+
+        if (state.items.length === 0) {
+          container.innerHTML =
+            '<div class="text-center py-6 px-4 rounded-xl bg-stone-50 border border-dashed border-stone-200 text-xs text-stone-400">' +
+            'Belum ada item layanan. Pilih paket di atas atau klik "+ Tambah Item".' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = state.items
+          .map((item, idx) => {
+            const rowTotal = Math.max(0, Number(item.qty) || 0) * Math.max(0, Number(item.price) || 0);
+            return `
+              <div data-card-index="${idx}" class="rounded-xl border border-stone-200/90 bg-stone-50/50 p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <input
+                    type="text"
+                    data-index="${idx}"
+                    data-field="name"
+                    value="${escapeHTML(item.name)}"
+                    placeholder="Nama Paket / Biaya Tambahan (misal: Transportasi)"
+                    class="item-input flex-1 px-2.5 py-1.5 text-xs sm:text-sm font-medium bg-white rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy"
+                  />
+                  <button
+                    type="button"
+                    data-remove="${idx}"
+                    title="Hapus item"
+                    class="btn-remove-item p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+
+                <textarea
+                  rows="2"
+                  data-index="${idx}"
+                  data-field="desc"
+                  placeholder="Deskripsi singkat (durasi, jumlah foto edit, dll.)"
+                  class="item-input w-full px-2.5 py-1.5 text-xs bg-white rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy leading-relaxed"
+                >${escapeHTML(item.desc)}</textarea>
+
+                <div class="grid grid-cols-12 gap-2 items-center">
+                  <div class="col-span-3">
+                    <label class="block text-[10px] text-stone-500 mb-0.5">Qty</label>
+                    <input
+                      type="number"
+                      min="1"
+                      data-index="${idx}"
+                      data-field="qty"
+                      value="${Number(item.qty) || 1}"
+                      class="item-input w-full px-2 py-1.5 text-xs tabular-nums bg-white rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy"
+                    />
+                  </div>
+                  <div class="col-span-5">
+                    <label class="block text-[10px] text-stone-500 mb-0.5">Harga Satuan (Rp)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="10000"
+                      data-index="${idx}"
+                      data-field="price"
+                      value="${Number(item.price) || 0}"
+                      class="item-input w-full px-2 py-1.5 text-xs tabular-nums bg-white rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy"
+                    />
+                  </div>
+                  <div class="col-span-4 text-right">
+                    <span class="block text-[10px] text-stone-400">Subtotal</span>
+                    <span class="item-row-total text-xs font-semibold text-navy tabular-nums">${formatIDR(rowTotal)}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderStatusButtons() {
+        const buttons = document.querySelectorAll('#status-selector .status-btn');
+        buttons.forEach((btn) => {
+          const st = btn.getAttribute('data-status');
+          const isActive = st === state.status;
+          btn.className = 'status-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all text-center ';
+
+          if (isActive) {
+            if (st === 'LUNAS') {
+              btn.className += 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+            } else if (st === 'DP') {
+              btn.className += 'bg-amber-500 text-white border-amber-500 shadow-sm';
+            } else {
+              btn.className += 'bg-rose-600 text-white border-rose-600 shadow-sm';
+            }
+          } else {
+            btn.className += 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50';
+          }
+        });
+      }
+
+      // =========================================================================
+      // 8. LIVE INVOICE PREVIEW RENDERING
+      // =========================================================================
+      function renderPreview() {
+        const totals = calculateTotals();
+
+        // Business contacts
+        document.getElementById('prev-biz-ig').textContent = state.biz.ig ? `IG: ${state.biz.ig}` : 'IG: -';
+        document.getElementById('prev-biz-wa').textContent = state.biz.wa ? `WA: ${state.biz.wa}` : 'WA: -';
+        document.getElementById('prev-biz-area').textContent = state.biz.area || 'Jabodetabek';
+
+        // Invoice & Client details
+        document.getElementById('prev-inv-number').textContent = state.invNumber || '-';
+        document.getElementById('prev-client-name').textContent = state.clientName || 'Nama Klien';
+        document.getElementById('prev-client-campus').textContent = state.clientCampus || 'Universitas / Kampus';
+        document.getElementById('prev-inv-date').textContent = formatDateID(state.invDate);
+        document.getElementById('prev-inv-due').textContent = formatDateID(state.invDue);
+        document.getElementById('prev-session-date').textContent = formatDateID(state.sessionDate);
+        document.getElementById('prev-session-location').textContent = state.sessionLocation || '-';
+
+        // Status Badge
+        const badge = document.getElementById('prev-status-badge');
+        badge.textContent = state.status;
+        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase border ';
+        if (state.status === 'LUNAS') {
+          badge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        } else if (state.status === 'DP') {
+          badge.className += 'bg-amber-50 text-amber-700 border-amber-200';
+        } else {
+          badge.className += 'bg-rose-50 text-rose-700 border-rose-200';
+        }
+
+        // Items Table
+        const tbody = document.getElementById('prev-items-tbody');
+        if (state.items.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="4" class="py-6 text-center text-xs text-stone-400 italic">Belum ada item layanan yang ditambahkan.</td></tr>';
+        } else {
+          tbody.innerHTML = state.items
+            .map((item) => {
+              const qty = Math.max(0, Number(item.qty) || 0);
+              const price = Math.max(0, Number(item.price) || 0);
+              const rowTotal = qty * price;
+              return `
+                <tr>
+                  <td class="py-3.5 pr-4 align-top">
+                    <div class="font-semibold text-ink">${escapeHTML(item.name || 'Item Layanan')}</div>
+                    ${item.desc ? `<div class="text-[11px] text-stone-500 mt-0.5 leading-relaxed">${escapeHTML(item.desc)}</div>` : ''}
+                  </td>
+                  <td class="py-3.5 px-2 text-center align-top tabular-nums text-stone-600">${qty}</td>
+                  <td class="py-3.5 px-3 text-right align-top tabular-nums text-stone-600 whitespace-nowrap">${formatIDR(price)}</td>
+                  <td class="py-3.5 pl-3 text-right align-top tabular-nums font-semibold text-ink whitespace-nowrap">${formatIDR(rowTotal)}</td>
+                </tr>
+              `;
+            })
+            .join('');
+        }
+
+        // Totals on Preview
+        document.getElementById('prev-subtotal').textContent = formatIDR(totals.subtotal);
+        const discountRow = document.getElementById('prev-discount-row');
+        if (totals.discount > 0) {
+          discountRow.classList.remove('hidden');
+          document.getElementById('prev-discount').textContent = `- ${formatIDR(totals.discount)}`;
+        } else {
+          discountRow.classList.add('hidden');
+        }
+        document.getElementById('prev-grandtotal').textContent = formatIDR(totals.grandTotal);
+        document.getElementById('prev-dp').textContent = totals.dp > 0 ? `- ${formatIDR(totals.dp)}` : 'Rp 0';
+        document.getElementById('prev-balance').textContent = formatIDR(totals.balance);
+
+        // Totals on Form Quick Bar
+        document.getElementById('form-subtotal').textContent = formatIDR(totals.subtotal);
+        document.getElementById('form-grandtotal').textContent = formatIDR(totals.grandTotal);
+        document.getElementById('form-balance').textContent = formatIDR(totals.balance);
+
+        // Payment Info & Terms
+        document.getElementById('prev-payment-info').textContent = state.paymentInfo || '-';
+        document.getElementById('prev-terms').textContent = state.terms || '-';
+      }
+
+      // =========================================================================
+      // 9. WHATSAPP SUMMARY & CLIPBOARD
+      // =========================================================================
+      function normalizePhoneForWA(raw) {
+        const digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('0')) return '62' + digits.slice(1);
+        if (digits.startsWith('62')) return digits;
+        return '62' + digits;
+      }
+
+      function buildWhatsAppMessage() {
+        const totals = calculateTotals();
+        const itemLines = state.items
+          .map((it) => {
+            const qty = Math.max(0, Number(it.qty) || 0);
+            const price = Math.max(0, Number(it.price) || 0);
+            return `• ${it.name || 'Item'} (${qty}x) — ${formatIDR(qty * price)}`;
+          })
+          .join('\n');
+
+        const lines = [
+          `Halo Kak *${state.clientName || 'Wisudawan'}*, terima kasih sudah mempercayakan momen wisuda bersama *Deargrads*! 🎓✨`,
+          '',
+          `*RINGKASAN INVOICE*`,
+          `No. Invoice: ${state.invNumber || '-'}`,
+          `Kampus: ${state.clientCampus || '-'}`,
+          `Tanggal Sesi: ${formatDateID(state.sessionDate)}`,
+          `Lokasi: ${state.sessionLocation || '-'}`,
+          '',
+          `*Rincian Layanan:*`,
+          itemLines || '• -',
+          '',
+          `Total Tagihan: *${formatIDR(totals.grandTotal)}*`,
+          `DP / Sudah Dibayar: ${formatIDR(totals.dp)}`,
+          `Sisa Pembayaran: *${formatIDR(totals.balance)}*`,
+          `Status: *${state.status}*`,
+          `Jatuh Tempo: ${formatDateID(state.invDue)}`,
+          '',
+          `*Pembayaran ke:*`,
+          state.paymentInfo || '-',
+          '',
+          `Terima kasih banyak, Kak! — *Deargrads* (_Your Graduation, Your Story._)`,
+        ];
+
+        return lines.join('\n');
+      }
+
+      function copyTextFallback(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.pointerEvents = 'none';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Ringkasan invoice disalin ke clipboard!');
+        } catch (err) {
+          showToast('Gagal menyalin teks.');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // =========================================================================
+      // 10. EXACT A4 PDF & PNG EXPORT (html2canvas + jsPDF — NO CROPPING)
+      // =========================================================================
+      let lastPdfBlobUrl = null;
+      let lastPdfFile = null;
+
+      function openPdfModal(blob, filename, previewDataUrl) {
+        if (lastPdfBlobUrl) {
+          URL.revokeObjectURL(lastPdfBlobUrl);
+        }
+        lastPdfBlobUrl = URL.createObjectURL(blob);
+
+        try {
+          lastPdfFile = new File([blob], filename, { type: 'application/pdf' });
+        } catch (err) {
+          lastPdfFile = null;
+        }
+
+        const sizeKB = Math.max(1, Math.round(blob.size / 1024));
+        document.getElementById('pdf-meta-info').textContent = `${filename} • ${sizeKB} KB`;
+
+        const previewImg = document.getElementById('pdf-preview-img');
+        if (previewDataUrl) {
+          previewImg.src = previewDataUrl;
+          previewImg.parentElement.classList.remove('hidden');
+        } else {
+          previewImg.parentElement.classList.add('hidden');
+        }
+
+        const dlPdfLink = document.getElementById('btn-manual-download-pdf');
+        dlPdfLink.href = lastPdfBlobUrl;
+        dlPdfLink.setAttribute('download', filename);
+
+        const openTabLink = document.getElementById('btn-open-pdf-tab');
+        openTabLink.href = lastPdfBlobUrl;
+
+        const dlPngLink = document.getElementById('btn-download-png');
+        if (previewDataUrl) {
+          dlPngLink.href = previewDataUrl;
+          dlPngLink.setAttribute('download', filename.replace(/\.pdf$/i, '.png'));
+          dlPngLink.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+          dlPngLink.classList.add('opacity-50', 'pointer-events-none');
+        }
+
+        // Show native Web Share button if supported by the device (great for Mobile)
+        const shareBtn = document.getElementById('btn-share-pdf');
+        let canShareFile = false;
+        try {
+          canShareFile = Boolean(
+            lastPdfFile &&
+            navigator.share &&
+            (!navigator.canShare || navigator.canShare({ files: [lastPdfFile] }))
+          );
+        } catch (err) {
+          canShareFile = false;
+        }
+
+        if (canShareFile) {
+          shareBtn.classList.remove('hidden');
+          shareBtn.classList.add('flex');
+        } else {
+          shareBtn.classList.add('hidden');
+          shareBtn.classList.remove('flex');
+        }
+
+        const modal = document.getElementById('pdf-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      async function exportInvoiceToPDF() {
+        const btn = document.getElementById('btn-print');
+        const label = document.getElementById('btn-print-label');
+        const sourceEl = document.getElementById('invoice-paper');
+
+        const hasHtml2Canvas = typeof window.html2canvas === 'function';
+        const JsPDFClass = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+
+        if (!hasHtml2Canvas || !JsPDFClass) {
+          showToast('Library PDF belum siap, membuka dialog cetak...');
+          window.print();
+          return;
+        }
+
+        btn.disabled = true;
+        label.textContent = 'Membuat PDF...';
+
+        let exportHost = null;
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          // Fixed A4 pixel width (794px at 96dpi) rendered inside a desktop-width virtual window
+          const CAPTURE_WIDTH = 794;
+
+          exportHost = document.createElement('div');
+          exportHost.style.position = 'fixed';
+          exportHost.style.top = '0';
+          exportHost.style.left = '0';
+          exportHost.style.width = `${CAPTURE_WIDTH}px`;
+          exportHost.style.maxWidth = `${CAPTURE_WIDTH}px`;
+          exportHost.style.background = '#FFFFFF';
+          exportHost.style.zIndex = '-9999';
+          exportHost.style.pointerEvents = 'none';
+          exportHost.style.boxSizing = 'border-box';
+
+          const clone = sourceEl.cloneNode(true);
+          clone.removeAttribute('id');
+          clone.classList.remove(
+            'rounded-2xl',
+            'shadow-xl',
+            'shadow-stone-300/40',
+            'border',
+            'border-stone-200/80',
+            'overflow-hidden'
+          );
+          clone.style.boxSizing = 'border-box';
+          clone.style.width = `${CAPTURE_WIDTH}px`;
+          clone.style.maxWidth = `${CAPTURE_WIDTH}px`;
+          clone.style.margin = '0';
+          clone.style.padding = '36px 40px';
+          clone.style.borderRadius = '0';
+          clone.style.boxShadow = 'none';
+          clone.style.border = 'none';
+          clone.style.background = '#FFFFFF';
+          clone.style.overflow = 'visible';
+
+          // Prevent any horizontal clipping on the cloned table wrapper
+          const tableWrap = clone.querySelector('.invoice-table-wrap');
+          if (tableWrap) {
+            tableWrap.classList.remove('overflow-x-auto');
+            tableWrap.style.overflow = 'visible';
+          }
+
+          exportHost.appendChild(clone);
+          document.body.appendChild(exportHost);
+
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+
+          const captureHeight = Math.ceil(clone.scrollHeight);
+
+          const canvas = await window.html2canvas(clone, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#FFFFFF',
+            width: CAPTURE_WIDTH,
+            height: captureHeight,
+            windowWidth: 1024,
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+          });
+
+          const previewDataUrl = canvas.toDataURL('image/png');
+
+          // Create A4 PDF with exact proportional scaling (never cropped horizontally)
+          const pdf = new JsPDFClass({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4',
+            compress: true,
+          });
+
+          const pageW = pdf.internal.pageSize.getWidth();  // 210 mm
+          const pageH = pdf.internal.pageSize.getHeight(); // 297 mm
+          const margin = 8;                                // 8 mm margin
+          const contentW = pageW - margin * 2;             // 194 mm
+          const contentH = pageH - margin * 2;             // 281 mm
+
+          const imgW = contentW;
+          const imgH = (canvas.height * imgW) / canvas.width;
+
+          if (imgH <= contentH) {
+            pdf.addImage(previewDataUrl, 'PNG', margin, margin, imgW, imgH, undefined, 'FAST');
+          } else {
+            let heightLeft = imgH;
+            let yOffset = margin;
+
+            pdf.addImage(previewDataUrl, 'PNG', margin, yOffset, imgW, imgH, undefined, 'FAST');
+            pdf.setFillColor(255, 255, 255);
+            pdf.rect(0, 0, pageW, margin, 'F');
+            pdf.rect(0, pageH - margin, pageW, margin, 'F');
+            heightLeft -= contentH;
+
+            while (heightLeft > 1) {
+              pdf.addPage();
+              yOffset = margin - (imgH - heightLeft);
+              pdf.addImage(previewDataUrl, 'PNG', margin, yOffset, imgW, imgH, undefined, 'FAST');
+              pdf.setFillColor(255, 255, 255);
+              pdf.rect(0, 0, pageW, margin, 'F');
+              pdf.rect(0, pageH - margin, pageW, margin, 'F');
+              heightLeft -= contentH;
+            }
+          }
+
+          const safeClient = (state.clientName || 'Klien')
+            .replace(/[^a-zA-Z0-9\s-]/g, '')
+            .trim()
+            .replace(/\s+/g, '_') || 'Klien';
+          const safeInv = (state.invNumber || 'Invoice').replace(/\//g, '-');
+          const filename = `Invoice_Deargrads_${safeClient}_${safeInv}.pdf`;
+
+          const pdfBlob = pdf.output('blob');
+
+          openPdfModal(pdfBlob, filename, previewDataUrl);
+
+          const autoLink = document.createElement('a');
+          autoLink.href = lastPdfBlobUrl;
+          autoLink.download = filename;
+          document.body.appendChild(autoLink);
+          autoLink.click();
+          document.body.removeChild(autoLink);
+        } catch (err) {
+          console.error('PDF export error:', err);
+          showToast('Gagal membuat PDF otomatis, membuka dialog cetak...');
+          window.print();
+        } finally {
+          if (exportHost && exportHost.parentNode) {
+            exportHost.parentNode.removeChild(exportHost);
+          }
+          btn.disabled = false;
+          label.textContent = 'Download PDF';
+        }
+      }
+
+      // =========================================================================
+      // 11. SYNC INPUTS FROM STATE
+      // =========================================================================
+      function syncInputsFromState() {
+        document.getElementById('biz-ig').value = state.biz.ig;
+        document.getElementById('biz-wa').value = state.biz.wa;
+        document.getElementById('biz-area').value = state.biz.area;
+
+        document.getElementById('inv-number').value = state.invNumber;
+        document.getElementById('inv-date').value = state.invDate;
+        document.getElementById('inv-due').value = state.invDue;
+        document.getElementById('client-name').value = state.clientName;
+        document.getElementById('client-campus').value = state.clientCampus;
+        document.getElementById('session-date').value = state.sessionDate;
+        document.getElementById('session-location').value = state.sessionLocation;
+        document.getElementById('client-wa').value = state.clientWa;
+
+        document.getElementById('input-discount').value = state.discount;
+        document.getElementById('input-dp').value = state.dp;
+
+        document.getElementById('payment-info').value = state.paymentInfo;
+        document.getElementById('terms-info').value = state.terms;
+
+        renderLogoUI();
+        renderFormItems();
+        renderStatusButtons();
+        renderPreview();
+      }
+
+      // =========================================================================
+      // 12. EVENT LISTENERS
+      // =========================================================================
+      function bindEvents() {
+        // Business profile inputs (Auto-saved to LocalStorage)
+        const bizFields = [
+          { id: 'biz-ig', key: 'ig' },
+          { id: 'biz-wa', key: 'wa' },
+          { id: 'biz-area', key: 'area' },
+        ];
+        bizFields.forEach(({ id, key }) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.biz[key] = e.target.value;
+            safeSetStorage(STORAGE_KEYS.BIZ, JSON.stringify(state.biz));
+            renderPreview();
+          });
+        });
+
+        // Logo upload & remove
+        document.getElementById('input-logo').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (file.size > 1.5 * 1024 * 1024) {
+            showToast('Ukuran logo maksimal 1.5 MB agar tersimpan lancar.');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.logo = reader.result;
+            safeSetStorage(STORAGE_KEYS.LOGO, state.logo);
+            renderLogoUI();
+            showToast('Logo Deargrads berhasil dipasang!');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btn-remove-logo').addEventListener('click', () => {
+          state.logo = '';
+          safeSetStorage(STORAGE_KEYS.LOGO, '');
+          document.getElementById('input-logo').value = '';
+          renderLogoUI();
+          showToast('Logo dihapus, kembali ke tipografi DEARGRADS.');
+        });
+
+        // Invoice & Client fields
+        const simpleBindings = [
+          { id: 'inv-number', key: 'invNumber' },
+          { id: 'inv-date', key: 'invDate' },
+          { id: 'inv-due', key: 'invDue' },
+          { id: 'client-name', key: 'clientName' },
+          { id: 'client-campus', key: 'clientCampus' },
+          { id: 'session-date', key: 'sessionDate' },
+          { id: 'session-location', key: 'sessionLocation' },
+          { id: 'client-wa', key: 'clientWa' },
+        ];
+        simpleBindings.forEach(({ id, key }) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state[key] = e.target.value;
+            renderPreview();
+          });
+        });
+
+        // Generate next invoice number
+        document.getElementById('btn-gen-inv').addEventListener('click', () => {
+          state.invNumber = generateInvoiceNumber(true);
+          document.getElementById('inv-number').value = state.invNumber;
+          renderPreview();
+          showToast(`Nomor invoice baru: ${state.invNumber}`);
+        });
+
+        // Apply preset package
+        document.getElementById('btn-apply-package').addEventListener('click', () => {
+          const select = document.getElementById('package-preset');
+          const key = select.value;
+          if (!key || !PACKAGE_PRESETS[key]) {
+            showToast('Pilih salah satu paket terlebih dahulu.');
+            return;
+          }
+          const preset = { ...PACKAGE_PRESETS[key] };
+
+          if (state.items.length > 0 && state.items[0].name.toUpperCase().startsWith('PAKET ')) {
+            state.items[0] = preset;
+          } else {
+            state.items.unshift(preset);
+          }
+
+          renderFormItems();
+          renderPreview();
+          showToast(`${preset.name} diterapkan!`);
+        });
+
+        // Add custom item
+        document.getElementById('btn-add-item').addEventListener('click', () => {
+          state.items.push({
+            name: '',
+            desc: '',
+            qty: 1,
+            price: 0,
+          });
+          renderFormItems();
+          renderPreview();
+        });
+
+        // Dynamic item edits & removal via event delegation
+        const itemsContainer = document.getElementById('items-container');
+        itemsContainer.addEventListener('input', (e) => {
+          const target = e.target;
+          if (!target.classList.contains('item-input')) return;
+
+          const idx = Number(target.getAttribute('data-index'));
+          const field = target.getAttribute('data-field');
+          if (Number.isNaN(idx) || !state.items[idx]) return;
+
+          if (field === 'qty' || field === 'price') {
+            state.items[idx][field] = Number(target.value) || 0;
+            const card = target.closest('[data-card-index]');
+            if (card) {
+              const rowTotalEl = card.querySelector('.item-row-total');
+              if (rowTotalEl) {
+                const rowTotal = Math.max(0, Number(state.items[idx].qty) || 0) * Math.max(0, Number(state.items[idx].price) || 0);
+                rowTotalEl.textContent = formatIDR(rowTotal);
+              }
+            }
+          } else {
+            state.items[idx][field] = target.value;
+          }
+
+          renderPreview();
+        });
+
+        itemsContainer.addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('.btn-remove-item');
+          if (!removeBtn) return;
+
+          const idx = Number(removeBtn.getAttribute('data-remove'));
+          if (Number.isNaN(idx)) return;
+
+          state.items.splice(idx, 1);
+          renderFormItems();
+          renderPreview();
+          showToast('Item dihapus.');
+        });
+
+        // Discount & DP inputs
+        document.getElementById('input-discount').addEventListener('input', (e) => {
+          state.discount = Math.max(0, Number(e.target.value) || 0);
+          renderPreview();
+        });
+
+        document.getElementById('input-dp').addEventListener('input', (e) => {
+          state.dp = Math.max(0, Number(e.target.value) || 0);
+          renderPreview();
+        });
+
+        // Payment status selector
+        document.getElementById('status-selector').addEventListener('click', (e) => {
+          const btn = e.target.closest('.status-btn');
+          if (!btn) return;
+          state.status = btn.getAttribute('data-status');
+          renderStatusButtons();
+          renderPreview();
+        });
+
+        // Payment info & Terms (Auto-saved to LocalStorage)
+        document.getElementById('payment-info').addEventListener('input', (e) => {
+          state.paymentInfo = e.target.value;
+          safeSetStorage(STORAGE_KEYS.PAYMENT, state.paymentInfo);
+          renderPreview();
+        });
+
+        document.getElementById('terms-info').addEventListener('input', (e) => {
+          state.terms = e.target.value;
+          safeSetStorage(STORAGE_KEYS.TERMS, state.terms);
+          renderPreview();
+        });
+
+        // Download PDF button
+        document.getElementById('btn-print').addEventListener('click', exportInvoiceToPDF);
+
+        // PDF Modal controls
+        const pdfModal = document.getElementById('pdf-modal');
+        document.getElementById('btn-close-pdf-modal').addEventListener('click', () => {
+          pdfModal.classList.add('hidden');
+          pdfModal.classList.remove('flex');
+        });
+        pdfModal.addEventListener('click', (e) => {
+          if (e.target === pdfModal) {
+            pdfModal.classList.add('hidden');
+            pdfModal.classList.remove('flex');
+          }
+        });
+        document.getElementById('btn-share-pdf').addEventListener('click', async () => {
+          if (!lastPdfFile || !navigator.share) return;
+          try {
+            await navigator.share({
+              title: `Invoice Deargrads - ${state.clientName || 'Klien'}`,
+              text: `Invoice ${state.invNumber} dari Deargrads Photography`,
+              files: [lastPdfFile],
+            });
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              showToast('Gunakan tombol Unduh File PDF atau Simpan Gambar.');
+            }
+          }
+        });
+
+        // Native Browser Print button
+        document.getElementById('btn-print-native').addEventListener('click', () => {
+          window.print();
+        });
+
+        // Send WhatsApp Summary button
+        document.getElementById('btn-whatsapp').addEventListener('click', () => {
+          const msg = buildWhatsAppMessage();
+          const phone = normalizePhoneForWA(state.clientWa);
+          const url = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+          window.open(url, '_blank', 'noopener,noreferrer');
+        });
+
+        // Copy WhatsApp Text button
+        document.getElementById('btn-copy-wa').addEventListener('click', () => {
+          copyTextFallback(buildWhatsAppMessage());
+        });
+
+        // Reset Modal Flow (no native confirm())
+        const resetModal = document.getElementById('reset-modal');
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        });
+
+        document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        });
+
+        resetModal.addEventListener('click', (e) => {
+          if (e.target === resetModal) {
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+          }
+        });
+
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          state.invNumber = generateInvoiceNumber(true);
+          state.invDate = getTodayISO(0);
+          state.invDue = getTodayISO(7);
+          state.sessionDate = '';
+          state.clientName = '';
+          state.clientCampus = '';
+          state.sessionLocation = '';
+          state.clientWa = '';
+          state.items = [{ ...PACKAGE_PRESETS.PERSONAL_ESSENTIAL }];
+          state.discount = 0;
+          state.dp = 0;
+          state.status = 'BELUM BAYAR';
+
+          document.getElementById('package-preset').value = '';
+          syncInputsFromState();
+
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          showToast('Form direset untuk invoice baru!');
+        });
+
+        // Mobile Tab Switcher (Edit Form vs Live Preview)
+        const tabForm = document.getElementById('tab-mobile-form');
+        const tabPreview = document.getElementById('tab-mobile-preview');
+        const formPanel = document.getElementById('form-panel');
+        const previewWrapper = document.getElementById('preview-wrapper');
+
+        tabForm.addEventListener('click', () => {
+          formPanel.classList.remove('hidden');
+          previewWrapper.classList.add('hidden');
+          previewWrapper.classList.remove('block');
+
+          tabForm.className = 'flex-1 py-2 text-xs font-semibold rounded-lg bg-navy text-white transition-colors';
+          tabPreview.className = 'flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-stone-600 border border-stone-200 transition-colors';
+        });
+
+        tabPreview.addEventListener('click', () => {
+          formPanel.classList.add('hidden');
+          previewWrapper.classList.remove('hidden');
+          previewWrapper.classList.add('block');
+
+          tabPreview.className = 'flex-1 py-2 text-xs font-semibold rounded-lg bg-navy text-white transition-colors';
+          tabForm.className = 'flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-stone-600 border border-stone-200 transition-colors';
+        });
+      }
+
+      // =========================================================================
+      // 13. INITIALIZATION
+      // =========================================================================
+      function initApp() {
+        try {
+          const savedBiz = JSON.parse(safeGetStorage(STORAGE_KEYS.BIZ, 'null'));
+          if (savedBiz) state.biz = { ...DEFAULT_BIZ, ...savedBiz };
+        } catch (err) {
+          state.biz = { ...DEFAULT_BIZ };
+        }
+
+        state.logo = safeGetStorage(STORAGE_KEYS.LOGO, '');
+        state.paymentInfo = safeGetStorage(STORAGE_KEYS.PAYMENT, DEFAULT_PAYMENT);
+        state.terms = safeGetStorage(STORAGE_KEYS.TERMS, DEFAULT_TERMS);
+
+        state.invNumber = generateInvoiceNumber(false);
+        state.invDate = getTodayISO(0);
+        state.invDue = getTodayISO(7);
+        state.sessionDate = getTodayISO(14);
+        state.clientName = 'Nadia Putri Rahma';
+        state.clientCampus = 'Universitas Indonesia';
+        state.sessionLocation = 'Kampus UI Depok — Balairung & Danau Kenanga';
+        state.items = [{ ...PACKAGE_PRESETS.PERSONAL_SIGNATURE }];
+        state.discount = 0;
+        state.dp = 250000;
+        state.status = 'DP';
+
+        syncInputsFromState();
+        bindEvents();
+      }
+
+      document.addEventListener('DOMContentLoaded', initApp);
+    })();
+  </script>
+</body>
+</html>
+
+```
